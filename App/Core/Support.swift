@@ -58,11 +58,26 @@ enum SystemMetric: Int, CaseIterable {
 
     private static let defaultsKey = "systemMetric"
 
-    /// Sonde active : CPU par défaut.
-    static var current: SystemMetric {
+    /// Sonde choisie manuellement dans le menu : CPU par défaut.
+    static var stored: SystemMetric {
         get { SystemMetric(rawValue: UserDefaults.standard.integer(forKey: defaultsKey)) ?? .cpu }
         set { UserDefaults.standard.set(newValue.rawValue, forKey: defaultsKey) }
     }
+
+    /// Sonde effectivement affichée : si les profils contextuels sont actifs
+    /// et qu'une batterie est présente, la métrique dépend du secteur ;
+    /// sinon c'est le choix manuel.
+    static func effective(for snapshot: Snapshot) -> SystemMetric {
+        guard AppPreferences.contextualMetrics, snapshot.battery.isPresent else { return stored }
+        let raw = snapshot.battery.isPlugged
+            ? AppPreferences.metricOnPower
+            : AppPreferences.metricOnBattery
+        return SystemMetric(rawValue: raw) ?? stored
+    }
+
+    /// Sonde active quand aucun snapshot n'est disponible (menu) : le choix
+    /// manuel.
+    static var current: SystemMetric { stored }
 
     /// Charge de la métrique, en fraction 0...1.
     ///
@@ -120,7 +135,7 @@ enum SystemMetric: Int, CaseIterable {
             let battery = snapshot.battery
             return battery.isPresent && ThemePalette.isBatteryCritical(battery)
         }
-        return fraction(snapshot) > 0.80
+        return fraction(snapshot) > AppPreferences.hotLevel / 100
     }
 }
 
@@ -201,5 +216,10 @@ enum Stardate {
 }
 
 enum Interval {
-    @MainActor static var current: Double = 2.0
+    /// Intervalle de rafraîchissement des sondes, en secondes — réglable
+    /// dans les préférences.
+    @MainActor static var current: Double {
+        get { AppPreferences.refreshInterval }
+        set { AppPreferences.refreshInterval = newValue }
+    }
 }

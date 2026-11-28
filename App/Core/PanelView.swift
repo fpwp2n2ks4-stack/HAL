@@ -52,6 +52,7 @@ final class PanelView: NSView {
         case dashboard
         case processes
         case connections
+        case system
     }
 
     var tab: Tab = .dashboard {
@@ -178,13 +179,14 @@ final class PanelView: NSView {
         case .dashboard: drawDashboard(at: &cursorY)
         case .processes: drawProcessesTab(at: &cursorY)
         case .connections: drawConnectionsTab(at: &cursorY)
+        case .system: drawSystemTab(at: &cursorY)
         }
 
         theme.renderer.drawScanlines(in: self)
     }
 
-    var cpuIsCritical: Bool { snapshot.cpu.total >= 90 }
-    var memoryIsCritical: Bool { snapshot.memory.fraction >= 0.90 }
+    var cpuIsCritical: Bool { snapshot.cpu.total >= AppPreferences.cpuCritical }
+    var memoryIsCritical: Bool { snapshot.memory.fraction >= AppPreferences.memoryCritical }
 
     // MARK: - Onglets
 
@@ -219,20 +221,26 @@ final class PanelView: NSView {
     /// noyau décide du déclenchement et du rythme, le thème du dessin.
     private func drawAlert(_ kind: AlertKind, at cursorY: inout CGFloat) {
         let visible: Bool
-        switch kind {
-        case .cpu:
-            alertTick = (alertTick + 1) % 40
-            visible = alertTick < 28
-        case .memory:
-            let factor: Double
-            if let since = memoryHotSince {
-                factor = min(3.0, since.timeIntervalSinceNow / -25 + 1)
-            } else {
-                memoryHotSince = Date()
-                factor = 1
+        // Animations réduites (accessibilité) : l'alerte reste visible en
+        // continu, sans clignotement.
+        if Motion.reduced {
+            visible = true
+        } else {
+            switch kind {
+            case .cpu:
+                alertTick = (alertTick + 1) % 40
+                visible = alertTick < 28
+            case .memory:
+                let factor: Double
+                if let since = memoryHotSince {
+                    factor = min(3.0, since.timeIntervalSinceNow / -25 + 1)
+                } else {
+                    memoryHotSince = Date()
+                    factor = 1
+                }
+                memoryAlertTick = (memoryAlertTick + 1) % Int(40 * factor)
+                visible = memoryAlertTick < Int(28 * factor)
             }
-            memoryAlertTick = (memoryAlertTick + 1) % Int(40 * factor)
-            visible = memoryAlertTick < Int(28 * factor)
         }
 
         let label = kind == .cpu ? theme.copy.alertCPULabel : theme.copy.alertMemoryLabel

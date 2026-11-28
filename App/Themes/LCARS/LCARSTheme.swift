@@ -75,7 +75,8 @@ final class LCARSTheme: ThemeDefinition {
         tabTitles: [
             .dashboard: "PRIMARY SYSTEMS",
             .processes: "CREW ROSTER",
-            .connections: "SUBSPACE COMMS"
+            .connections: "SUBSPACE COMMS",
+            .system: "SYSTEM STATUS"
         ],
         metricLabelKeys: [
             .cpu: "Warp core", .gpu: "Deflector", .memory: "Computer core",

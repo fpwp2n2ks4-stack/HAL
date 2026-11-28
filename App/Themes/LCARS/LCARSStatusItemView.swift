@@ -55,10 +55,8 @@ final class LCARSStatusItemView: StatusItemView {
         delta.stroke()
 
         // --- Valeur ---
-        let font = readoutFont
-        let color = critical ? palette.danger : palette.text
-        readout.draw(at: NSPoint(x: badgeSize + 5, y: (bounds.height - font.pointSize) / 2),
-                     withAttributes: [.font: font, .foregroundColor: color])
+        readout.draw(at: NSPoint(x: badgeSize + 5, y: (bounds.height - readoutFont.pointSize) / 2),
+                     withAttributes: readoutAttributes)
     }
 
     /// Le delta de la Fédération, réduit à une silhouette lisible à 15 px :

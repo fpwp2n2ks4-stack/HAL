@@ -68,10 +68,7 @@ final class ToastyStatusItemView: StatusItemView {
             NSBezierPath(rect: segment).fill()
         }
 
-        let text = readout
-        let color = critical ? palette.danger : NSColor.labelColor
-        let font = readoutFont
-        text.draw(at: NSPoint(x: eyeWidth + 5, y: (bounds.height - font.pointSize) / 2),
-                  withAttributes: [.font: font, .foregroundColor: color])
+        readout.draw(at: NSPoint(x: eyeWidth + 5, y: (bounds.height - readoutFont.pointSize) / 2),
+                    withAttributes: readoutAttributes)
     }
 }

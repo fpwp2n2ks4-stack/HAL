@@ -36,8 +36,9 @@ class StatusItemView: NSView {
     override var isFlipped: Bool { false }
     override var isOpaque: Bool { false }
 
-    /// La métrique choisie dans le menu, commune à tous les thèmes.
-    var metric: SystemMetric { SystemMetric.current }
+    /// La métrique affichée, commune à tous les thèmes : le choix manuel, ou
+    /// le profil contextuel (batterie/secteur) si activé.
+    var metric: SystemMetric { SystemMetric.effective(for: snapshot) }
     var fraction: Double { metric.fraction(snapshot) }
 
     /// Faux quand seul l'insigne doit apparaître — l'îlot au repos, par
@@ -49,6 +50,21 @@ class StatusItemView: NSView {
 
     var readout: String { showsReadout ? metric.readout(snapshot) : "" }
     var isCritical: Bool { metric.isCritical(snapshot) }
+
+    /// Couleur du relevé, commune à tous les thèmes (le standard de Brazil)
+    /// : `labelColor` s'adapte au mode clair/sombre de la barre de menus et
+    /// reste lisible quel que soit le fond d'écran ; seul un état critique
+    /// passe à la couleur d'alerte du thème.
+    var readoutColor: NSColor {
+        isCritical ? theme.palette.danger : .labelColor
+    }
+
+    /// Attributs du relevé, communs à tous les thèmes : la police monospacée
+    /// système et la couleur adaptative du système, jamais la couleur du
+    /// thème (un néon vert sur fond clair serait illisible).
+    var readoutAttributes: [NSAttributedString.Key: Any] {
+        [.font: readoutFont, .foregroundColor: readoutColor]
+    }
 
     /// Crochet de vie : un clignement, un battement, une phase. Ne redessine
     /// pas lui-même, le `didSet` s'en charge.

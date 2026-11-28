@@ -59,11 +59,9 @@ final class BladeRunnerStatusItemView: StatusItemView {
         NSBezierPath(ovalIn: NSRect(x: rect.midX - 1.4, y: rect.midY - 1.4,
                                     width: 2.8, height: 2.8)).fill()
 
-        let font = readoutFont
-        let color = critical ? palette.accentSoft : palette.text
         readout.draw(at: NSPoint(x: markSize + 5,
-                                 y: (bounds.height - font.pointSize) / 2),
-                     withAttributes: [.font: font, .foregroundColor: color])
+                                 y: (bounds.height - readoutFont.pointSize) / 2),
+                     withAttributes: readoutAttributes)
     }
 
     /// Le losange de Tyrell, lisible à quinze pixels.

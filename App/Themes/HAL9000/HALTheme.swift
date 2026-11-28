@@ -76,7 +76,8 @@ final class HALTheme: ThemeDefinition {
         tabTitles: [
             .dashboard: "DISCOVERY ONE",
             .processes: "GREEDY PROCESSES",
-            .connections: "CONNECTIONS"
+            .connections: "CONNECTIONS",
+            .system: "SYSTEM"
         ],
         metricLabelKeys: [
             .cpu: "CPU", .gpu: "GPU", .memory: "Memory", .network: "Network",

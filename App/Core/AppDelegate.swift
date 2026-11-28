@@ -11,6 +11,7 @@
 //
 
 import AppKit
+import ServiceManagement
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -79,8 +80,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var netSamples: [(Date, Double)] = []
 
     /// Dernière alerte CPU affichée : sans ce plafonnement, une machine
-    /// longtemps au-delà de 90 % ferait clignoter l'alarme en continu.
+    /// longtemps au-delà du seuil ferait clignoter l'alarme en continu.
     var lastCPUAlert: Date = .distantPast
+
+    /// Fenêtre de préférences (seuils, notifications, rafraîchissement).
+    let preferencesWindow = PreferencesWindowController()
 
     override init() {
         var initial = Snapshot()
@@ -109,6 +113,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         setupStatusItem()
         setupPopover()
 
+        // Notifications système : l'invite d'autorisation part au premier
+        // lancement si les notifications sont activées (réglage par défaut).
+        if AppPreferences.notificationsEnabled {
+            NotificationManager.shared.requestAuthorization()
+        }
+
+        // Ouvrir HAL à l'ouverture de session si demandé.
+        if AppPreferences.launchAtLogin {
+            try? SMAppService.mainApp.register()
+        }
+
+        // Raccourcis clavier globaux (cockpit, métrique, préférences).
+        HotkeyManager.shared.start()
+
         // Initialiser le SnapshotReader de manière asynchrone
         Task(priority: .utility) { [weak self] in
             let reader = await SnapshotReader()
@@ -131,6 +149,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Boucle d'observation asynchrone
     func observeSnapshots() async {
         guard let reader = snapshotReader else { return }
+        var previousRaw: Snapshot?
 
         while !Task.isCancelled {
             do {
@@ -141,8 +160,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     self.processNewSnapshot(snapshot)
                 }
 
-                // Attendre avant le prochain tick (Interval.current est utilisé dans l'ancien code)
-                try await Task.sleep(nanoseconds: UInt64(Interval.current * 1_000_000_000))
+                // Intervalle adaptatif : base réglée, ralentie si batterie
+                // faible ou si aucune métrique ne bouge depuis 3 ticks.
+                let interval = await MainActor.run {
+                    self.adaptiveInterval(for: snapshot, previous: previousRaw)
+                }
+                previousRaw = snapshot
+                try await Task.sleep(nanoseconds: UInt64(interval * 1_000_000_000))
 
             } catch let error as ReaderError {
                 Logger.error(error, category: .sensors)
@@ -155,11 +179,52 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// Nombre de ticks consécutifs où aucune métrique n'a bougé
+    /// (pour l'intervalle adaptatif).
+    private var stableSnapshotTicks = 0
+
+    /// Intervalle de sondage effectif : la base des préférences, ×4 si la
+    /// batterie est faible et que le Mac est sur batterie, ×2 si rien ne
+    /// bouge depuis 3 ticks consécutifs. Désactivable via
+    /// `AppPreferences.adaptiveInterval`.
+    private func adaptiveInterval(for snapshot: Snapshot, previous: Snapshot?) -> Double {
+        let base = Interval.current
+        guard AppPreferences.adaptiveInterval else {
+            stableSnapshotTicks = 0
+            return base
+        }
+        if snapshot.battery.isPresent, !snapshot.battery.isPlugged,
+           snapshot.battery.level <= AppPreferences.batteryLow {
+            return base * 4
+        }
+        let moved = previous.map {
+            abs(snapshot.cpu.total - $0.cpu.total) > 1
+                || abs(snapshot.memory.fraction - $0.memory.fraction) > 0.005
+                || max(snapshot.network.downloadPerSecond,
+                       snapshot.network.uploadPerSecond) > 1024
+        } ?? true
+        stableSnapshotTicks = moved ? 0 : stableSnapshotTicks + 1
+        return stableSnapshotTicks >= 3 ? base * 2 : base
+    }
+
+    /// Libellé VoiceOver de l'icône de barre de menus : nom du vaisseau plus
+    /// valeur lisible de la métrique affichée, rafraîchi à chaque relevé.
+    func updateAccessibilityLabel(for snapshot: Snapshot) {
+        guard let button = statusItem?.button else { return }
+        let metric = SystemMetric.effective(for: snapshot)
+        button.setAccessibilityLabel("\(theme.displayName) — \(metric.readout(snapshot))")
+        button.setAccessibilityHelp(loc("Accessibility status help"))
+    }
+
     /// Traite un nouveau snapshot
     func processNewSnapshot(_ snapshot: Snapshot) {
         var processedSnapshot = snapshot
         smoothNetwork(&processedSnapshot)
+        let previous = latest
         latest = processedSnapshot
+
+        // Notifications système au franchissement des seuils (front montant).
+        NotificationManager.shared.evaluate(old: previous, new: processedSnapshot)
 
         statusView?.snapshot = processedSnapshot
         // L'icône cause un peu : une nouvelle réplique en infobulle à
@@ -167,6 +232,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // apprécie.
         statusView?.toolTip = theme.copy.randomWhisper()
         updateStatusItemSize()
+        updateAccessibilityLabel(for: processedSnapshot)
 
         if cockpitIsVisible {
             cockpitView.snapshot = processedSnapshot
@@ -184,8 +250,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         notchIsland?.update(snapshot: processedSnapshot)
 
         // Alarme CPU : le panneau hurle, et un bip discret rappelle toutes
-        // les 30 s que la machine est au-delà de 90 %.
-        if processedSnapshot.cpu.total >= 90,
+        // les 30 s que la machine est au-delà du seuil réglé.
+        if processedSnapshot.cpu.total >= AppPreferences.cpuCritical,
            Date().timeIntervalSince(lastCPUAlert) > 30 {
             lastCPUAlert = Date()
             NSSound.beep()
@@ -202,8 +268,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // s'efface pour laisser le theme mourir seul. L'îlot aussi.
         pinnedPanel?.orderOut(nil)
         notchIsland?.shutdown()
+
+        // Toute touche saute la cinématique de fermeture. L'écran d'adieu
+        // reste non interactif à la souris, mais le clavier répond : un
+        // moniteur global (comme les raccourcis, l'app quitte de toute
+        // façon) plus un local si la fenêtre d'adieu est key. Sans les
+        // droits d'écoute clavier, la cinématique se déroule normalement.
+        let skipper = ExitScreenKeySkipper()
+        skipper.arm()
         theme.showExitScreen(snapshot: latest) {
-            NSApp.reply(toApplicationShouldTerminate: true)
+            skipper.reply()
         }
         return .terminateLater
     }
@@ -322,5 +396,54 @@ private func loc(_ key: String, _ arg: String = "") -> String {
         return NSLocalizedString(key, comment: "")
     } else {
         return String(format: NSLocalizedString(key, comment: ""), arg)
+    }
+}
+
+// MARK: - Saut de l'écran de fin au clavier
+
+/// Pendant la cinématique de fermeture, n'importe quelle touche termine
+/// immédiatement : la réponse à `applicationShouldTerminate` n'est envoyée
+/// qu'une fois, que la cinématique soit allée au bout ou non.
+///
+/// Tout tourne sur le thread principal (les moniteurs NSEvent y délivrent
+/// leurs événements) : pas de verrou nécessaire.
+private final class ExitScreenKeySkipper: @unchecked Sendable {
+
+    private var monitors: [Any] = []
+    private var didReply = false
+
+    /// Installe les écouteurs clavier. Le moniteur global attrape la touche
+    /// même si l'app n'est pas au premier plan (la fenêtre d'adieu est à
+    /// `orderFrontRegardless`) ; le local sert si elle est key. Sans droit
+    /// d'écoute clavier, le global ne reçoit rien et la cinématique se
+    /// déroule normalement.
+    func arm() {
+        if let global = NSEvent.addGlobalMonitorForEvents(matching: .keyDown, handler: { _ in
+            self.reply()
+        }) {
+            monitors.append(global)
+        }
+        if let local = NSEvent.addLocalMonitorForEvents(matching: .keyDown, handler: { event in
+            self.reply()
+            return event
+        }) {
+            monitors.append(local)
+        }
+    }
+
+    /// Envoie la réponse de terminaison une seule fois, et retire les
+    /// moniteurs. Appelé par la fin de la cinématique ou par une touche :
+    /// toujours sur le thread principal (les moniteurs NSEvent y délivrent
+    /// leurs événements, comme `applicationShouldTerminate`).
+    func reply() {
+        guard !didReply else { return }
+        didReply = true
+        for monitor in monitors {
+            NSEvent.removeMonitor(monitor)
+        }
+        monitors.removeAll()
+        MainActor.assumeIsolated {
+            NSApp.reply(toApplicationShouldTerminate: true)
+        }
     }
 }

@@ -78,7 +78,8 @@ final class ArkTheme: ThemeDefinition {
         tabTitles: [
             .dashboard: "ARK ONE",
             .processes: "CREW OPS",
-            .connections: "COMMS"
+            .connections: "COMMS",
+            .system: "LIFE SUPPORT"
         ],
         metricLabelKeys: [
             .cpu: "Core output", .gpu: "Ops processor", .memory: "Life support",

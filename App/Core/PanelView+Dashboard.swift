@@ -44,7 +44,7 @@ extension PanelView {
                    value: String(format: "%.0f %%", cpu),
                    sub: loc("%1$d cores · %2$@", snapshot.cpu.perCore.count,
                             HostInfo.chipString),
-                   hot: cpu >= 80,
+                   hot: cpu >= AppPreferences.hotLevel,
                    fraction: cpu / 100)
 
         let gpu = snapshot.gpu
@@ -63,19 +63,29 @@ extension PanelView {
                    slot: .memory,
                    value: "\(Int(memory.fraction * 100)) %",
                    sub: "\(Formatters.bytes(memory.used)) / \(Formatters.bytes(memory.total))",
-                   hot: memory.fraction >= 0.8,
+                   hot: memory.fraction >= AppPreferences.hotLevel / 100,
                    fraction: memory.fraction)
 
         let disk = snapshot.disk
+        // Le % monte dans le libellé de l'écran ; les deux lignes restantes
+        // suivent le schéma du réseau : totaux en haut, activité en dessous.
+        // ↓ = lu, ↑ = écrit (même convention fléchée que le réseau).
+        let diskLabel = theme.copy.screenLabel(.disk)
+            + (disk.isPresent ? " \(Int((disk.fraction * 100).rounded())) %" : "")
         drawScreen(rect: screenRect(column: 1, at: cursorY),
                    slot: .disk,
-                   value: disk.isPresent ? "\(Int((disk.fraction * 100).rounded())) %" : "—",
+                   value: disk.isPresent
+                       ? loc("total ↓ %1$@ · ↑ %2$@",
+                             Formatters.bytes(disk.totalRead),
+                             Formatters.bytes(disk.totalWritten))
+                       : "—",
                    sub: disk.isPresent
-                       ? loc("read %1$@ · write %2$@",
-                             Formatters.rate(disk.readPerSecond),
-                             Formatters.rate(disk.writePerSecond))
+                       ? "↓ \(Formatters.rate(disk.readPerSecond))"
+                           + " · ↑ \(Formatters.rate(disk.writePerSecond))"
                        : loc("no data"),
-                   fraction: disk.fraction)
+                   small: true,
+                   fraction: disk.fraction,
+                   labelOverride: diskLabel)
         cursorY += screenH + gridGap
     }
 
@@ -86,8 +96,11 @@ extension PanelView {
             bytesPerSecond: max(network.downloadPerSecond, network.uploadPerSecond))
         drawScreen(rect: screenRect(column: 0, at: cursorY),
                    slot: .network,
-                   value: "↓ \(Formatters.rate(network.downloadPerSecond))",
-                   sub: "↑ \(Formatters.rate(network.uploadPerSecond))"
+                   value: loc("total ↓ %1$@ · ↑ %2$@",
+                              Formatters.bytes(network.totalReceived),
+                              Formatters.bytes(network.totalSent)),
+                   sub: "↓ \(Formatters.rate(network.downloadPerSecond))"
+                       + " · ↑ \(Formatters.rate(network.uploadPerSecond))"
                        + (network.activeInterface.map { " · \($0)" } ?? ""),
                    small: true,
                    fraction: netFraction)
@@ -100,7 +113,7 @@ extension PanelView {
                    sub: temperature.socAverage
                        .map { loc("avg %1$.1f °C · %2$d points", $0, temperature.dieCount) }
                        ?? loc("no sensor"),
-                   hot: (peak ?? 0) >= 80,
+                   hot: (peak ?? 0) >= AppPreferences.temperatureHot,
                    fraction: temperatureFraction)
         cursorY += screenH + gridGap
     }
@@ -158,8 +171,10 @@ extension PanelView {
     /// composer l'écran (bezelle ou bloc, jauge continue ou segments).
     private func drawScreen(rect: NSRect, slot: ScreenSlot, value: String,
                             sub: String, hot: Bool = false, small: Bool = false,
-                            fraction: Double, tint: NSColor? = nil) {
-        let label = theme.copy.screenLabel(slot).uppercased(with: Self.uiLocale)
+                            fraction: Double, tint: NSColor? = nil,
+                            labelOverride: String? = nil) {
+        let label = (labelOverride ?? theme.copy.screenLabel(slot))
+            .uppercased(with: Self.uiLocale)
         theme.renderer.drawScreen(in: self, spec: ScreenSpec(
             rect: rect, label: label, value: value, sub: sub,
             hot: hot, small: small, fraction: fraction, tint: tint))

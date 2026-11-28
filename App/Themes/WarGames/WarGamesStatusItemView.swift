@@ -71,13 +71,9 @@ final class WarGamesStatusItemView: StatusItemView {
             glowDangerRing(screen: screen)
         }
 
-        let readoutAttrs: [NSAttributedString.Key: Any] = [
-            .font: readoutFont,
-            .foregroundColor: critical ? palette.danger : palette.text
-        ]
         readout.draw(at: NSPoint(x: crtWidth + 5,
                                  y: (bounds.height - readoutFont.pointSize) / 2),
-                     withAttributes: readoutAttrs)
+                     withAttributes: readoutAttributes)
     }
 
     /// En critique, l'écran du WOPR s'illumine : remplissage rouge et

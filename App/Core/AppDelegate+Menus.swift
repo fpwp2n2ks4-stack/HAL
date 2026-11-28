@@ -2,7 +2,7 @@
 //  AppDelegate+Menus.swift
 //  HAL
 //
-//  La barre de menus et ses menus : statut, clics, contextes, langue,
+//  La barre de menus et ses menus : statut, clics, contextes,
 //  thème, métrique. Séparés du corps principal.
 //
 
@@ -41,6 +41,7 @@ extension AppDelegate {
         view.isHidden = false
         view.needsDisplay = true
         updateStatusItemSize()
+        updateAccessibilityLabel(for: latest)
     }
 
     func updateStatusItemSize() {
@@ -115,7 +116,7 @@ extension AppDelegate {
         // s'applique à chaud, sans relancer l'application.
         menu.addItem(checkedSubmenu(
             title: loc("Theme"),
-            entries: themes.available.map { candidate in
+            entries: themes.availableSorted.map { candidate in
                 CheckEntry(label: candidate.displayName,
                           value: candidate.id.rawValue,
                           action: #selector(selectTheme(_:)),
@@ -130,27 +131,16 @@ extension AppDelegate {
                 CheckEntry(label: theme.copy.metricLabel(metric),
                            value: metric.rawValue,
                            action: #selector(selectMetric(_:)),
-                           isChecked: metric == SystemMetric.current)
+                           isChecked: metric == SystemMetric.effective(for: latest))
             }))
 
-        // Langue de l'interface.
-        menu.addItem(checkedSubmenu(
-            title: loc("Language"),
-            entries: Localization.supported.map { language in
-                CheckEntry(label: language.name,
-                           value: language.code,
-                           action: #selector(selectLanguage(_:)),
-                           isChecked: language.code == Localization.current)
-            }))
-
-        // Épinglage : le même réglage que la punaise du panneau, mais là
-        // où on le cherche naturellement — dans le menu de l'icône.
-        let pinItem = NSMenuItem(title: loc(theme.copy.keepVisibleKey),
-                                 action: #selector(togglePinnedFromMenu(_:)),
-                                 keyEquivalent: "")
-        pinItem.target = self
-        pinItem.state = cockpitView.isPinned ? .on : .off
-        menu.addItem(pinItem)
+        // Langue et « Garder visible » vivent désormais dans le panneau
+        // Préférences (⌘,) : on ne les duplique plus dans ce menu.
+        let prefsItem = NSMenuItem(title: loc("Preferences…"),
+                                   action: #selector(showPreferences),
+                                   keyEquivalent: ",")
+        prefsItem.target = self
+        menu.addItem(prefsItem)
 
         menu.addItem(.separator())
 
@@ -178,29 +168,26 @@ extension AppDelegate {
     @objc func selectMetric(_ sender: NSMenuItem) {
         guard let raw = sender.representedObject as? Int,
               let metric = SystemMetric(rawValue: raw) else { return }
-        SystemMetric.current = metric
+        SystemMetric.stored = metric
         statusView?.needsDisplay = true
         updateStatusItemSize()
     }
 
-    @objc func selectLanguage(_ sender: NSMenuItem) {
-        guard let code = sender.representedObject as? String else { return }
+    /// Applique la langue à chaud (panneau de préférences) : les vues
+    /// relisent `loc()` à chaque dessin, un simple rafraîchissement suffit.
+    func applyLanguage(_ code: String) {
         Localization.set(code)
-        // Le panneau et l'item de barre de menus relisent `loc()` à chaque
-        // dessin : un simple rafraîchissement suffit.
         statusView?.needsDisplay = true
         cockpitView?.needsDisplay = true
+        notchIsland?.view.needsDisplay = true
+    }
+
+    @objc func showPreferences() {
+        preferencesWindow.show()
     }
 
     @objc func quit() {
         NSApp.terminate(nil)
-    }
-
-    /// Bascule l'épinglage depuis le menu : la fenêtre flottante apparaît
-    /// ou disparaît, et le panneau redessine sa punaise en conséquence.
-    @objc func togglePinnedFromMenu(_ sender: NSMenuItem) {
-        cockpitView.isPinned.toggle()
-        applyPin(cockpitView.isPinned)
     }
 
     /// Bascule d'identité. La notification part pendant que le menu se

@@ -48,6 +48,12 @@ extension PanelView {
             at: NSPoint(x: contentX, y: rowY + 12),
             withAttributes: theme.type.attributes(
                 7, color: theme.palette.dim.withAlphaComponent(0.7)))
+
+        // La limite du relevé réseau par processus : userland uniquement.
+        loc("network: current user processes only").draw(
+            at: NSPoint(x: contentX, y: rowY + 23),
+            withAttributes: theme.type.attributes(
+                7, color: theme.palette.dim.withAlphaComponent(0.55)))
     }
 
     // MARK: - Une ligne de processus
@@ -79,6 +85,18 @@ extension PanelView {
         let pid = "\(process.pid)"
         pid.draw(at: NSPoint(x: contentX + 178, y: rowY),
                  withAttributes: [.font: valueFont, .foregroundColor: isFlat ? theme.palette.text : theme.palette.dim])
+
+        // Débit réseau du processus, en seconde ligne (userland : processus
+        // de l'utilisateur courant uniquement, voir le pied de l'onglet).
+        if process.netInPerSecond + process.netOutPerSecond > 0 {
+            let detailFont = theme.type.font(8)
+            let netText = "↓ \(Formatters.rate(process.netInPerSecond)) · ↑ \(Formatters.rate(process.netOutPerSecond))"
+            netText.draw(at: NSPoint(x: contentX + 10, y: rowY + 10),
+                         withAttributes: [.font: detailFont,
+                                          .foregroundColor: isFlat
+                                              ? theme.palette.text
+                                              : theme.palette.dim.withAlphaComponent(0.8)])
+        }
 
         let cpu = String(format: "%.1f %%", process.cpu)
         drawRight(cpu, at: rowY, rightEdge: buttonRect.minX - 10, font: valueFont,

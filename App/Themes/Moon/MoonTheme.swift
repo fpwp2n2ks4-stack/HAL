@@ -76,7 +76,8 @@ final class MoonTheme: ThemeDefinition {
         tabTitles: [
             .dashboard: "SYSTEMS",
             .processes: "PROCESSES",
-            .connections: "COMMS"
+            .connections: "COMMS",
+            .system: "VITALS"
         ],
         metricLabelKeys: [
             .cpu: "CPU", .gpu: "GPU", .memory: "MEMORY", .network: "NETWORK",

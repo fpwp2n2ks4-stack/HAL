@@ -46,12 +46,14 @@ final class MoonRenderer: ThemeRenderer {
                       withAttributes: theme.type.attributes(
                         9, color: palette.dim, kern: 0.6))
 
-        let clock = Self.clock.string(from: view.snapshot.date)
-        let meta = "\(clock)"
-        let metaAttrs = theme.type.attributes(10, color: palette.text)
-        let metaWidth = meta.size(withAttributes: metaAttrs).width
-        meta.draw(at: NSPoint(x: (view.bounds.width - metaWidth) / 2, y: 44),
-                  withAttributes: metaAttrs)
+        // La ligne du jour : date longue dans la langue de l'application,
+        // quelques espaces, puis l'heure. L'heure a quitté le centre du
+        // panneau : c'est le jour qui la porte désormais.
+        let dayLine = [Self.localizedLongDate(from: view.snapshot.date),
+                       Self.clock.string(from: view.snapshot.date)]
+            .joined(separator: "      ")
+        dayLine.draw(at: NSPoint(x: textX, y: 60),
+                     withAttributes: theme.type.attributes(10, color: palette.text))
 
         drawSmiley(in: view)
     }
@@ -61,6 +63,28 @@ final class MoonRenderer: ThemeRenderer {
         formatter.dateFormat = "HH:mm:ss"
         return formatter
     }()
+
+    /// La date longue localisée, première lettre capitalisée. Le formateur
+    /// coûte cher à fabriquer : il est conservé d'un dessin à l'autre et
+    /// refait seulement quand la langue change.
+    private static var longDateLocale = Localization.current
+    private static var longDate = MoonRenderer.makeLongDate()
+
+    private static func makeLongDate() -> DateFormatter {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: Localization.current)
+        formatter.dateStyle = .full
+        return formatter
+    }
+
+    private static func localizedLongDate(from date: Date) -> String {
+        if longDateLocale != Localization.current {
+            longDate = makeLongDate()
+            longDateLocale = Localization.current
+        }
+        let raw = longDate.string(from: date)
+        return String(raw.prefix(1)).uppercased() + String(raw.dropFirst())
+    }
 
     /// Le visage GERTY : un grand rond jaune, deux yeux ronds, bouche
     /// souriante. C'est ça qu'on voit dans le film.

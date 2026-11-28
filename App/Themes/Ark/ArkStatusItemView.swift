@@ -61,11 +61,9 @@ final class ArkStatusItemView: StatusItemView {
         NSBezierPath(ovalIn: NSRect(x: rect.midX - 1.2, y: rect.midY - 1.2,
                                     width: 2.4, height: 2.4)).fill()
 
-        let font = readoutFont
-        let color = critical ? palette.warning : palette.text
         readout.draw(at: NSPoint(x: badgeSize + 5,
-                                 y: (bounds.height - font.pointSize) / 2),
-                     withAttributes: [.font: font, .foregroundColor: color])
+                                 y: (bounds.height - readoutFont.pointSize) / 2),
+                     withAttributes: readoutAttributes)
     }
 
     /// Hexagone de coque, lisible à quinze pixels.

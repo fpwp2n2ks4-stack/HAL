@@ -24,6 +24,8 @@ enum ThemeID: String, CaseIterable, Codable {
     case matrix
     case ark
     case toasty
+    case brazil
+    case cyberpunk
 
     var displayName: String {
         switch self {
@@ -35,6 +37,8 @@ enum ThemeID: String, CaseIterable, Codable {
         case .matrix: return "Matrix"
         case .ark: return "The Ark"
         case .toasty: return "Toasty"
+        case .brazil: return "Brazil"
+        case .cyberpunk: return "Cyberpunk"
         }
     }
 
@@ -43,7 +47,7 @@ enum ThemeID: String, CaseIterable, Codable {
     /// lisibilité — un thème sobre ne doit pas hériter des effets des
     /// vaisseaux lumineux.
     var isFlat: Bool {
-        self == .moon || self == .toasty
+        self == .moon || self == .toasty || self == .brazil
     }
 }
 
@@ -104,11 +108,10 @@ struct ThemePalette {
 
     // MARK: Batterie — la norme d'Apple
 
-    /// Seuil de batterie basse, en pourcents : 20 %, la valeur à laquelle
-    /// macOS et iOS passent l'icône au rouge.
-    static let batteryLowLevel = 20
-
-    static func isBatteryLow(_ level: Int) -> Bool { level <= batteryLowLevel }
+    /// Seuil de batterie basse, en pourcents : 20 % par défaut, la valeur à
+    /// laquelle macOS et iOS passent l'icône au rouge. Réglable dans les
+    /// préférences (`AppPreferences.batteryLow`).
+    static func isBatteryLow(_ level: Int) -> Bool { level <= AppPreferences.batteryLow }
 
     /// La batterie s'affiche en rouge : basse, **sauf** si le jaune
     /// d'Apple s'impose déjà — Mode économie d'énergie ou plafond de

@@ -77,7 +77,8 @@ final class BladeRunnerTheme: ThemeDefinition {
         tabTitles: [
             .dashboard: "CITYSCAPE",
             .processes: "REPLICANTS",
-            .connections: "OFF-WORLD"
+            .connections: "OFF-WORLD",
+            .system: "VK TEST"
         ],
         metricLabelKeys: [
             .cpu: "Spinner drive", .gpu: "Optical processor",

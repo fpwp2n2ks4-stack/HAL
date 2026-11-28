@@ -79,10 +79,7 @@ final class HALStatusItemView: StatusItemView {
         }
 
         // --- Valeur ---
-        let text = readout
-        let color = critical ? NSColor.systemRed : NSColor.labelColor
-        let font = readoutFont
-        text.draw(at: NSPoint(x: eyeSize + 5, y: (bounds.height - font.pointSize) / 2),
-                  withAttributes: [.font: font, .foregroundColor: color])
+        readout.draw(at: NSPoint(x: eyeSize + 5, y: (bounds.height - readoutFont.pointSize) / 2),
+                    withAttributes: readoutAttributes)
     }
 }

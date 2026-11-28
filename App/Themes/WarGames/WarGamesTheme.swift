@@ -76,7 +76,8 @@ final class WarGamesTheme: ThemeDefinition {
         tabTitles: [
             .dashboard: "WOPR",
             .processes: "GAME LIST",
-            .connections: "NORAD LINK"
+            .connections: "NORAD LINK",
+            .system: "DEFCON"
         ],
         metricLabelKeys: [
             .cpu: "Strategic CPU", .gpu: "Graphics array",

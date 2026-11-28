@@ -20,8 +20,21 @@ final class ThemeManager {
 
     static let shared = ThemeManager()
 
-    /// Thèmes réellement implémentés, dans l'ordre du menu.
+    /// Thèmes réellement implémentés, dans l'ordre d'enregistrement (le
+    /// premier reste le thème par défaut au premier lancement).
     let available: [ThemeDefinition]
+
+    /// Les mêmes thèmes, triés par nom pour l'affichage dans le menu
+    /// « Thème » (clic droit sur l'icône ou sur l'îlot) : ordre alphabétique
+    /// selon la langue de l'interface, insensible à la casse.
+    var availableSorted: [ThemeDefinition] {
+        available.sorted {
+            $0.displayName.compare($1.displayName,
+                                   options: [.caseInsensitive, .numeric],
+                                   locale: Locale(identifier: Localization.current))
+                == .orderedAscending
+        }
+    }
 
     private let byID: [ThemeID: ThemeDefinition]
     private static let defaultsKey = "themeID"
@@ -31,7 +44,7 @@ final class ThemeManager {
     private init() {
         let themes: [ThemeDefinition] = [
             HALTheme(), LCARSTheme(), BladeRunnerTheme(), WarGamesTheme(), MoonTheme(),
-            MatrixTheme(), ArkTheme(), ToastyTheme()
+            MatrixTheme(), ArkTheme(), ToastyTheme(), BrazilTheme(), CyberpunkTheme()
         ]
         let map = Dictionary(uniqueKeysWithValues: themes.map { ($0.id, $0) })
         available = themes

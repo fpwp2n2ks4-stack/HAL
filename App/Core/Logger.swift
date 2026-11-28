@@ -130,11 +130,13 @@ public enum Logger {
             let fileName = URL(fileURLWithPath: file).lastPathComponent
 
             // Créer le message complet
-            let fullMessage = "{\((fileName)):{\((line))} {\((function))} - {\((message))}"
+            let fullMessage = "[\(fileName):\(line)] \(function) — \(message)"
 
-            // Logger avec OSLog
+            // Logger avec OSLog. Le format doit référencer l'argument,
+            // sinon le message ne sort jamais : `%{public}@` rend le
+            // texte lisible dans `log show` comme dans Console.
             os_log(
-                "%{",
+                "%{public}@",
                 log: osLog,
                 type: level.osLogType,
                 fullMessage
@@ -143,8 +145,8 @@ public enum Logger {
             // Also print to console in debug builds
             #if DEBUG
             let timestamp = Date().formatted(date: .omitted, time: .standard)
-            let prefix = "[\((timestamp))] [{\((category.rawValue.uppercased()))}] [{\((level.rawValue.uppercased()))}]"
-            print("{\((prefix))} {\((fullMessage))}")
+            let prefix = "[\(timestamp)] [\(category.rawValue.uppercased())] [\(level.rawValue.uppercased())]"
+            print("\(prefix) \(fullMessage)")
             #endif
         }
     }

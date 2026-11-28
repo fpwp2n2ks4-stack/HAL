@@ -74,7 +74,8 @@ final class MatrixTheme: ThemeDefinition {
         tabTitles: [
             .dashboard: "MATRIX",
             .processes: "PROCESSES",
-            .connections: "CONNECTIONS"
+            .connections: "CONNECTIONS",
+            .system: "SYSTEM"
         ],
         metricLabelKeys: [
             .cpu: "CPU", .gpu: "GPU", .memory: "MEM", .network: "NET",

@@ -16,6 +16,7 @@ final class MatrixRainView: NSView {
     private let columnWidth: CGFloat = 14
 
     private struct Column {
+        var slot: Int
         var chars: [Character]
         var originY: CGFloat
         var speed: CGFloat
@@ -23,6 +24,7 @@ final class MatrixRainView: NSView {
     }
 
     private var columns: [Column] = []
+    private var lastSetupWidth: CGFloat = -1
 
     private let glyphs: [Character] = Array(
         "ｦｧｨｩｪｫｬｭｮｯｰｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ:・.\"=*+-<>|"
@@ -39,19 +41,31 @@ final class MatrixRainView: NSView {
 
     private func setupColumns() {
         columns.removeAll()
+        lastSetupWidth = bounds.width
         let count = Int(bounds.width / columnWidth) + 3
-        for _ in stride(from: 0, to: count, by: 1) where Double.random(in: 0...1) > 0.25 {
+        // Chaque colonne conserve son slot sur l'axe X : les colonnes
+        // sautées aléatoirement laissent un trou, pas un décalage de
+        // toutes les suivantes (sinon la pluie s'arrête avant le bord droit).
+        for slot in 0..<count where Double.random(in: 0...1) > 0.25 {
             let length = Int.random(in: 16...38)
             var chars: [Character] = []
             for _ in 0..<length {
                 chars.append(glyphs.randomElement() ?? "0")
             }
             columns.append(Column(
+                slot: slot,
                 chars: chars,
                 originY: CGFloat.random(in: bounds.height + 40 ... bounds.height + 400),
                 speed: CGFloat.random(in: 14.0 ... 22.0),
                 age: 0
             ))
+        }
+    }
+
+    override func layout() {
+        super.layout()
+        if bounds.width > 0 && bounds.width != lastSetupWidth {
+            setupColumns()
         }
     }
 
@@ -98,6 +112,7 @@ final class MatrixRainView: NSView {
                     chars.append(glyphs.randomElement() ?? "0")
                 }
                 columns[columnIndex] = Column(
+                    slot: columns[columnIndex].slot,
                     chars: chars,
                     originY: CGFloat.random(in: bounds.height + 40 ... bounds.height + 400),
                     speed: CGFloat.random(in: 14.0 ... 22.0),
@@ -112,7 +127,7 @@ final class MatrixRainView: NSView {
         bounds.fill()
 
         for columnIndex in columns.indices {
-            let columnX = CGFloat(columnIndex) * columnWidth
+            let columnX = CGFloat(columns[columnIndex].slot) * columnWidth
             for rowOffset in columns[columnIndex].chars.indices {
                 let glyphY = columns[columnIndex].originY - CGFloat(rowOffset) * 18
                 if glyphY < -30 || glyphY > bounds.height + 30 { continue }
@@ -175,8 +190,9 @@ enum MatrixExitScreen {
         window.hasShadow = false
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
 
-        let view = MatrixRainView(frame: screen.frame)
+        let view = MatrixRainView(frame: NSRect(origin: .zero, size: screen.frame.size))
         window.contentView = view
+        window.setFrame(screen.frame, display: true)
         window.orderFrontRegardless()
         window.makeKeyAndOrderFront(nil)
 

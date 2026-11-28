@@ -252,8 +252,11 @@ final class NotchIslandController {
 
     func detect(from old: Snapshot, to new: Snapshot) -> Peek? {
         let palette = theme.palette
+        let cpuThreshold = AppPreferences.cpuCritical
+        let memoryThreshold = AppPreferences.memoryCritical
+        let diskThreshold = AppPreferences.diskCritical
 
-        if new.cpu.total >= 90, old.cpu.total < 90 {
+        if new.cpu.total >= cpuThreshold, old.cpu.total < cpuThreshold {
             let temperature = new.temperature.socPeak
                 .map { String(format: " · %.0f°C", $0) } ?? ""
             return Peek(
@@ -263,7 +266,7 @@ final class NotchIslandController {
             )
         }
 
-        if new.memory.fraction >= 0.90, old.memory.fraction < 0.90 {
+        if new.memory.fraction >= memoryThreshold, old.memory.fraction < memoryThreshold {
             return Peek(
                 title: "\(theme.copy.screenLabel(.memory)) \(Int((new.memory.fraction * 100).rounded()))%",
                 detail: loc(theme.copy.alertMemoryMessage),
@@ -292,7 +295,7 @@ final class NotchIslandController {
             )
         }
 
-        if new.disk.fraction >= 0.95, old.disk.fraction < 0.95 {
+        if new.disk.fraction >= diskThreshold, old.disk.fraction < diskThreshold {
             return Peek(
                 title: "\(theme.copy.screenLabel(.disk)) \(Int((new.disk.fraction * 100).rounded()))%",
                 detail: loc("Disk almost full"),

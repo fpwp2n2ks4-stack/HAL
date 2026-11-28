@@ -19,12 +19,21 @@ func truncated(_ string: String, toWidth width: CGFloat,
     guard string.size(withAttributes: attributes).width > width else { return string }
     let ellipsis = "…"
     let ellipsisWidth = ellipsis.size(withAttributes: attributes).width
-    var cut = string
-    while !cut.isEmpty,
-          cut.size(withAttributes: attributes).width + ellipsisWidth > width {
-        cut.removeLast()
+    // Recherche binaire du plus long préfixe qui tienne. Mesurer une
+    // chaîne coûte cher, et l'ancienne boucle — un caractère retiré
+    // par mesure — brûlait le CPU à chaque frame du VU-mètre.
+    var low = 0
+    var high = string.count
+    while low < high {
+        let middle = (low + high + 1) / 2
+        let candidate = String(string.prefix(middle))
+        if candidate.size(withAttributes: attributes).width + ellipsisWidth <= width {
+            low = middle
+        } else {
+            high = middle - 1
+        }
     }
-    return cut + ellipsis
+    return String(string.prefix(low)) + ellipsis
 }
 
 /// Variante qui ne mesure que la police : suffisante quand le crénage est

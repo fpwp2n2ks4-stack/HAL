@@ -83,7 +83,8 @@ final class ToastyTheme: ThemeDefinition {
         tabTitles: [
             .dashboard: "SYSTEMS",
             .processes: "MANIFEST",
-            .connections: "WIRELESS"
+            .connections: "WIRELESS",
+            .system: "VITALS"
         ],
         metricLabelKeys: [
             .cpu: "Mainframe", .gpu: "Fire control", .memory: "Core",

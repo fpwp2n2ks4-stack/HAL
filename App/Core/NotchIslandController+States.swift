@@ -85,6 +85,17 @@ extension NotchIslandController {
         animationTask = Task { [weak self] in
             guard let self = self else { return }
 
+            // Animations réduites (accessibilité) : frame finale posée
+            // tout de suite, sans interpolation.
+            if Motion.reduced {
+                self.panel.setFrame(frame, display: true)
+                self.view.needsDisplay = true
+                if self.state == .dormant {
+                    self.view.isAwake = false
+                }
+                return
+            }
+
             let startFrame = self.panel.frame
             let startTime = Date()
             let totalDuration = max(0.001, duration)

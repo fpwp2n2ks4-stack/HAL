@@ -17,16 +17,20 @@ final class MatrixStatusItemView: StatusItemView {
         let critical = isCritical
         let palette = theme.palette
         let shown = readout
-        let text = shown.isEmpty ? glyph : shown
-        let color = critical ? palette.danger : palette.accent
-        let font = readoutFont
-        var attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: color]
-        if let glow = theme.type.glow(color, radius: 3) {
-            attrs[.shadow] = glow
+        if shown.isEmpty {
+            // Insigne seul (îlot au repos) : la marque garde sa couleur.
+            let color = critical ? palette.danger : palette.accent
+            var attrs: [NSAttributedString.Key: Any] = [.font: readoutFont, .foregroundColor: color]
+            if let glow = theme.type.glow(color, radius: 3) {
+                attrs[.shadow] = glow
+            }
+            glyph.draw(at: NSPoint(x: 2, y: (bounds.height - readoutFont.pointSize) / 2),
+                       withAttributes: attrs)
+        } else {
+            // Le relevé suit la lisibilité commune (comme Brazil).
+            readout.draw(at: NSPoint(x: 4, y: (bounds.height - readoutFont.pointSize) / 2),
+                         withAttributes: readoutAttributes)
         }
-        text.draw(at: NSPoint(x: shown.isEmpty ? 2 : 4,
-                              y: (bounds.height - font.pointSize) / 2),
-                  withAttributes: attrs)
     }
 
     override var intrinsicContentSize: NSSize {

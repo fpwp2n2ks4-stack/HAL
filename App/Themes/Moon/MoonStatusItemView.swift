@@ -57,10 +57,7 @@ final class MoonStatusItemView: StatusItemView {
                                       width: 2.2, height: 0.6)).stroke()
         }
 
-        let text = readout
-        let color = critical ? palette.danger : NSColor.labelColor
-        let font = readoutFont
-        text.draw(at: NSPoint(x: faceSize + 5, y: (bounds.height - font.pointSize) / 2),
-                  withAttributes: [.font: font, .foregroundColor: color])
+        readout.draw(at: NSPoint(x: faceSize + 5, y: (bounds.height - readoutFont.pointSize) / 2),
+                    withAttributes: readoutAttributes)
     }
 }

@@ -158,7 +158,25 @@ final class NetworkReaderTests: XCTestCase {
         let usage = NetworkUsage()
         XCTAssertEqual(usage.downloadPerSecond, 0)
         XCTAssertEqual(usage.uploadPerSecond, 0)
+        XCTAssertEqual(usage.totalReceived, 0)
+        XCTAssertEqual(usage.totalSent, 0)
         XCTAssertTrue(usage.activeInterface.isEmpty)
+    }
+
+    func testNetworkReaderTotalsNeverDecrease() async {
+        let reader = NetworkReader()
+
+        guard let first = try? await reader.read(),
+              let second = try? await reader.read() else {
+            return // Lecteur indisponible sur cette machine
+        }
+
+        XCTAssertGreaterThanOrEqual(first.totalReceived, 0)
+        XCTAssertGreaterThanOrEqual(first.totalSent, 0)
+        XCTAssertGreaterThanOrEqual(second.totalReceived, first.totalReceived,
+                                     "Le total reçu ne doit jamais diminuer")
+        XCTAssertGreaterThanOrEqual(second.totalSent, first.totalSent,
+                                     "Le total envoyé ne doit jamais diminuer")
     }
 }
 

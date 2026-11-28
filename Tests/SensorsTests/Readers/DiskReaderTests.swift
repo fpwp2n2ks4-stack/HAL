@@ -229,7 +229,89 @@ final class DiskReaderTests: XCTestCase {
         XCTAssertEqual(usage.used, 0)
         XCTAssertEqual(usage.total, 0)
         XCTAssertEqual(usage.free, 0)
+        XCTAssertEqual(usage.totalRead, 0)
+        XCTAssertEqual(usage.totalWritten, 0)
         XCTAssertTrue(usage.fileSystem.isEmpty)
+    }
+
+    func testDiskReaderTotals() async {
+        let reader = DiskReader()
+
+        guard let usage = try? await reader.read() else {
+            return // IOKit indisponible sur cette machine
+        }
+
+        XCTAssertGreaterThanOrEqual(usage.totalRead, 0, "Total lu should be >= 0")
+        XCTAssertGreaterThanOrEqual(usage.totalWritten, 0, "Total écrit should be >= 0")
+    }
+
+    // MARK: - File Systems Tests
+
+    func testDiskReaderFileSystems() {
+        let reader = DiskReader()
+        let mounts = reader.readFileSystems()
+
+        XCTAssertFalse(mounts.isEmpty, "Au moins le volume racine devrait être listé")
+        XCTAssertLessThanOrEqual(mounts.count, DiskReader.maxFileSystems)
+        // La racine est toujours retenue
+        XCTAssertTrue(mounts.contains { $0.mountPoint == "/" }, "Root volume should be listed")
+        // Tri par espace occupé décroissant : les plus gros consommateurs d'abord
+        let usedValues = mounts.map { $0.used }
+        XCTAssertEqual(usedValues, usedValues.sorted(by: >), "Mounts should be sorted by used space desc")
+        for fs in mounts {
+            XCTAssertFalse(fs.device.isEmpty, "Device should not be empty")
+            XCTAssertTrue(fs.total > 0, "Total should be > 0")
+            XCTAssertGreaterThanOrEqual(fs.used, 0)
+            XCTAssertLessThanOrEqual(fs.used, fs.total)
+            XCTAssertGreaterThanOrEqual(fs.available, 0)
+        }
+    }
+
+    func testFileSystemUsageFraction() {
+        var fs = FileSystemUsage()
+        fs.total = 500_000_000_000
+        fs.used = 200_000_000_000
+        XCTAssertEqual(fs.fraction, 0.4, accuracy: 0.001)
+
+        fs.total = 0
+        XCTAssertEqual(fs.fraction, 0, "Division par zéro should give 0")
+    }
+
+    // MARK: - Top Directories Tests
+
+    func testDirectoryUsageFraction() {
+        var dir = DirectoryUsage()
+        dir.total = 500_000_000_000
+        dir.size = 100_000_000_000
+        XCTAssertEqual(dir.fraction, 0.2, accuracy: 0.001)
+
+        dir.total = 0
+        XCTAssertEqual(dir.fraction, 0, "Division par zéro should give 0")
+    }
+
+    func testDiskReaderTopDirectories() async {
+        let reader = DiskReader()
+        _ = reader.readTopDirectories() // déclenche le scan en arrière-plan
+
+        // Attendre que le cache se remplisse (scan récursif, jusqu'à ~50 s).
+        var result: [DirectoryUsage] = []
+        for _ in 0..<100 {
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            result = reader.readTopDirectories()
+            if !result.isEmpty { break }
+        }
+
+        XCTAssertFalse(result.isEmpty, "Le scan devrait trouver au moins un dossier sur un Mac réel")
+        XCTAssertLessThanOrEqual(result.count, DiskReader.maxTopDirectories,
+                                 "Jamais plus que le top N affiché")
+        let sizes = result.map { $0.size }
+        XCTAssertEqual(sizes, sizes.sorted(by: >), "Tri par taille décroissante")
+        for dir in result {
+            XCTAssertFalse(dir.path.isEmpty)
+            XCTAssertFalse(dir.mountPoint.isEmpty)
+            XCTAssertTrue(dir.total > 0)
+            XCTAssertGreaterThan(dir.size, 0)
+        }
     }
 }
 

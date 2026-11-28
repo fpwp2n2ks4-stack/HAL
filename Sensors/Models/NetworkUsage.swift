@@ -13,15 +13,31 @@ public struct NetworkUsage: Sendable {
     public var downloadPerSecond: Double = 0
     /// Téléchargement en octets/seconde
     public var uploadPerSecond: Double = 0
+    /// Octets reçus au total (cumul des deltas depuis le lancement du lecteur,
+    /// insensible au wrap 32 bits des compteurs d'interface)
+    public var totalReceived: Double = 0
+    /// Octets envoyés au total (même cumul)
+    public var totalSent: Double = 0
     /// Interface active ("en0", "en1", etc.)
     public var activeInterface: String?
+    /// SSID du Wi-Fi actif, si lisible
+    public var ssid: String?
+    /// IP publique (appel externe, mis en cache, désactivé par défaut)
+    public var publicIP: String?
 
     public init() {}
 
-    public init(downloadPerSecond: Double, uploadPerSecond: Double, activeInterface: String?) {
+    public init(downloadPerSecond: Double = 0, uploadPerSecond: Double = 0,
+                totalReceived: Double = 0, totalSent: Double = 0,
+                activeInterface: String? = nil,
+                ssid: String? = nil, publicIP: String? = nil) {
         self.downloadPerSecond = downloadPerSecond
         self.uploadPerSecond = uploadPerSecond
+        self.totalReceived = totalReceived
+        self.totalSent = totalSent
         self.activeInterface = activeInterface
+        self.ssid = ssid
+        self.publicIP = publicIP
     }
 
     /// Calcule la fraction de charge en fonction du débit.

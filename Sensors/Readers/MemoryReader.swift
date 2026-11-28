@@ -44,12 +44,33 @@ public struct MemoryReader: Sendable {
         let active = Double(stats.active_count) * pageSize
         let wired = Double(stats.wire_count) * pageSize
         let compressed = Double(stats.compressor_page_count) * pageSize
+        let free = Double(stats.free_count) * pageSize
+        let inactive = Double(stats.inactive_count) * pageSize
+        let speculative = Double(stats.speculative_count) * pageSize
+
+        // Swap via `vm.swapusage` : xsu_used / xsu_total en octets.
+        var swap = xsw_usage()
+        var swapSize = MemoryLayout<xsw_usage>.size
+        let swapUsed: Double
+        let swapTotal: Double
+        if sysctlbyname("vm.swapusage", &swap, &swapSize, nil, 0) == 0 {
+            swapUsed = Double(swap.xsu_used)
+            swapTotal = Double(swap.xsu_total)
+        } else {
+            swapUsed = 0
+            swapTotal = 0
+        }
 
         return MemoryUsage(
             used: active + wired + compressed,
             total: Double(ProcessInfo.processInfo.physicalMemory),
             compressed: compressed,
-            wired: wired
+            wired: wired,
+            free: free,
+            inactive: inactive,
+            speculative: speculative,
+            swapUsed: swapUsed,
+            swapTotal: swapTotal
         )
     }
 }

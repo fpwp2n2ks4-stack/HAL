@@ -55,7 +55,7 @@
 "NETWORK I/O" = "E/S DE RED";
 "%1$d cores · %2$@" = "%1$d núcleos · %2$@";
 "video mem %@" = "memoria de vídeo %@";
-"read %1$@ · write %2$@" = "lectura %1$@ · escritura %2$@";
+"total ↓ %1$@ · ↑ %2$@" = "total ↓ %1$@ · ↑ %2$@";
 "no data" = "sin datos";
 "avg %1$.1f °C · %2$d points" = "prom %1$.1f °C · %2$d puntos";
 "no sensor" = "sin sensor";
@@ -278,6 +278,46 @@
 "Unable to airlock %@" = "No se puede expulsar por la esclusa a %@";
 "Not without the Admiral's approval, sir." = "No sin la aprobación del Almirante, señor.";
 
+/* Interfaz — Brazil · Ministerio de Información */
+"Ministry of Information" = "Ministerio de Información";
+"Keep the Ministry open" = "Mantener abierto el Ministerio";
+"Keep the Ministry visible" = "Mantener visible el Ministerio";
+"Quit the Ministry" = "Salir del Ministerio";
+"Allow to close" = "Permitir el cierre";
+"Unable to end %@" = "No se puede terminar %@";
+"The form is incomplete, Sam." = "El formulario está incompleto, Sam.";
+
+/* Métricas — Brazil */
+"Processing" = "Procesamiento";
+"Optics" = "Óptica";
+"Records" = "Registros";
+"Lines" = "Líneas";
+"Archives" = "Archivos";
+"Thermal" = "Térmico";
+"Power" = "Alimentación";
+"PROCESSING" = "PROCESAMIENTO";
+"OPTICS" = "ÓPTICA";
+"RECORDS" = "REGISTROS";
+"ARCHIVES" = "ARCHIVOS";
+"LINES" = "LÍNEAS";
+"THERMAL" = "TÉRMICO";
+"POWER" = "ALIMENTACIÓN";
+"PERIPHERALS" = "PERIFÉRICOS";
+"PROCESSING OVERLOAD" = "SOBRECARGA DE PROCESAMIENTO";
+"RECORDS OVERFLOW" = "DESBORDAMIENTO DE REGISTROS";
+
+/* Frases — Brazil · Ministerio de Información */
+"We're all in it together, kid." = "Estamos todos en el mismo barco, chico.";
+"Don't fight it son. Confess quickly!" = "No te resistas, hijo. ¡Confiesa rápido!";
+"Confession is good for the soul." = "La confesión es buena para el alma.";
+"This is your receipt for your husband." = "Este es su recibo por su marido.";
+"And this is my receipt for your receipt." = "Y este es mi recibo por su recibo.";
+"Suspicion breeds confidence." = "La sospecha engendra confianza.";
+"The paperwork is in order, Sam." = "El papeleo está en regla, Sam.";
+"Do try to fill in form 27B/6 properly, Sam." = "Procure rellenar bien el formulario 27B/6, Sam.";
+"Everything is filed in triplicate, Sam." = "Todo está archivado por triplicado, Sam.";
+"Mind the ducts, Sam. They listen." = "Cuide los conductos, Sam. Escuchan.";
+
 /* Derniers mots — affichés dans la langue du thème, prononcés dans celle de l’application */
 "GOOD BYE" = "ADIÓS";
 "DECOMMISSIONED" = "DADO DE BAJA";
@@ -287,3 +327,110 @@
 "WAKE UP, NEO." = "DESPIERTA, NEO.";
 "ARK ONE, OUT." = "ARK ONE, CAMBIO Y CORTO.";
 "SO SAY WE ALL." = "ASÍ DECIMOS TODOS.";
+"WE'RE ALL IN IT TOGETHER." = "ESTAMOS TODOS EN EL MISMO BARCO.";
+
+/* Signalétique — Brazil · VU-mètre */
+"Real sound muted — grant Screen & Audio Recording in System Settings" = "Sonido real silenciado — concede « Grabación de pantalla y audio » en Ajustes del Sistema";
+
+/* Ventana de preferencias */
+"Preferences…" = "Preferencias…";
+"Notifications" = "Notificaciones";
+"Enable system notifications" = "Activar notificaciones del sistema";
+"Alert thresholds" = "Umbrales de alerta";
+"CPU alert at" = "Alerta de CPU al";
+"Memory alert at" = "Alerta de memoria al";
+"Disk alert at" = "Alerta de disco al";
+"Temperature alert at" = "Alerta de temperatura a";
+"Battery low at" = "Batería baja al";
+"Highlight from" = "Resaltar desde";
+"Monitoring" = "Monitorización";
+"Refresh every" = "Actualizar cada";
+"Show public IP" = "Mostrar IP pública";
+
+/* Notificaciones del sistema */
+"CPU alert" = "Alerta de CPU";
+"CPU usage at %.0f%%" = "CPU al %.0f %%";
+"Memory alert" = "Alerta de memoria";
+"Memory usage at %.0f%%" = "Memoria al %.0f %%";
+"Disk usage at %.0f%%" = "Disco al %.0f %%";
+"Temperature high" = "Temperatura alta";
+"SoC temperature at %.0f °C" = "SoC a %.0f °C";
+"Battery at %d%%" = "Batería al %d %%";
+
+/* Pestaña sistema */
+"CPU frequency" = "Frecuencia de CPU";
+"Load average" = "Carga (load)";
+"Uptime" = "Encendido desde";
+"Memory free" = "Memoria libre";
+"inactive" = "inactiva";
+"Swap" = "Swap";
+"disabled" = "desactivado";
+"Wi-Fi" = "Wi-Fi";
+"Public IP" = "IP pública";
+"Battery power" = "Potencia de batería";
+"Adapter" = "Adaptador";
+
+/* Pestaña sistema — tabla de sistemas de archivos */
+"File systems" = "Sistemas de archivos";
+"Device" = "Dispos.";
+"Mount point" = "Punto de montaje";
+"Type" = "Tipo";
+"Total" = "Total";
+"Available" = "Disp.";
+"Used" = "Usado";
+
+/* Pestaña sistema — carpetas más grandes */
+"Top directories" = "Carpetas más grandes";
+"Directory" = "Carpeta";
+"Volume" = "Volumen";
+"Size" = "Tamaño";
+"%" = "%";
+"Scanning…" = "Analizando…";
+
+/* Preferencias — general, atajos, accesibilidad */
+"General" = "General";
+"Launch HAL at login" = "Abrir HAL al iniciar sesión";
+"Slow down when battery low or idle" = "Ralentizar si batería baja o inactivo";
+"Reduce motion" = "Reducir animaciones";
+"Menu bar metric" = "Métrica de la barra de menús";
+"Contextual metric (battery / power)" = "Métrica contextual (batería / corriente)";
+"On battery" = "Con batería";
+"On power" = "Con corriente";
+"Global shortcuts" = "Atajos globales";
+"Toggle cockpit" = "Abrir / cerrar el cockpit";
+"Next metric" = "Métrica siguiente";
+"Record" = "Grabar";
+"Type shortcut…" = "Pulsa el atajo…";
+"Reset" = "Restablecer";
+"Shortcuts need at least one modifier (⌃ ⇧ ⌥ ⌘)" = "El atajo debe incluir al menos un modificador (⌃ ⇧ ⌥ ⌘)";
+"Accessibility status help" = "Abre la cabina de HAL. Clic derecho para los ajustes.";
+
+/* Pestaña procesos — red por proceso (userland) */
+"network: current user processes only" = "red: solo procesos del usuario actual";
+
+/* Preferences — sections */
+"Alerts and notifications" = "Alertas y notificaciones";
+"Keep visible" = "Mantener visible";
+
+/* Réplicas y etiquetas — Cyberpunk · Night City */
+"Jack out" = "Desconectarse";
+"CPU MELTDOWN" = "COLAPSO DE CPU";
+"MEM CRITICAL" = "MEM CRÍTICA";
+"The ICE fought back." = "El ICE contraatacó.";
+"SEE YOU IN THE NET, SAMURAI." = "NOS VEMOS EN LA RED, SAMURÁI.";
+"Wake up, samurai. We have a city to burn." = "Despierta, samurái. Tenemos una ciudad que quemar.";
+"The sky above the port was the color of television, tuned to a dead channel." = "El cielo sobre el puerto tenía el color de un televisor sintonizado en un canal muerto.";
+"Chrome up, choom." = "Crómate, choom.";
+"Never fade away." = "Nunca te desvanezcas.";
+"You're a netrunner. The ICE is just code." = "Eres un netrunner. El ICE es solo código.";
+"Night City. The streets have their own language. Learn it." = "Night City. Las calles tienen su propio idioma. Apréndelo.";
+"The corps own everything. Even the sky." = "Las corporaciones lo poseen todo. Incluso el cielo.";
+"Arasaka. Militech. Same suits, different logo." = "Arasaka. Militech. Mismo traje, logo diferente.";
+"Edgerunners don't retire. They just stop moving." = "Los edgerunners no se jubilan. Simplemente dejan de moverse.";
+"Glitch in the system? That's just personality." = "¿Glitch en el sistema? Eso es solo personalidad.";
+"Fixers don't sleep. They wait for the next gig." = "Los fixers no duermen. Esperan el siguiente trabajo.";
+"Cyberware is a promise you make to your future self." = "El ciberware es una promesa que le haces a tu yo del futuro.";
+"In Night City, legends aren't born. They're uploaded." = "En Night City, las leyendas no nacen. Se suben.";
+"Ping me when you're flatlined." = "Hazme ping cuando sufras un flatline.";
+"This ain't a game. It's a job." = "Esto no es un juego. Es un trabajo.";
+"System malfunction. Or personality. Hard to tell." = "¿Fallo del sistema? ¿O personalidad? Difícil de saber.";

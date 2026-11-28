@@ -37,6 +37,10 @@ public final class ProcessReader {
 
     private let state = State()
 
+    /// Débit réseau par PID (`nettop -P -L 1`, userland) : ne voit que les
+    /// processus de l'utilisateur courant.
+    private let networkReader = ProcessNetworkReader()
+
     /// Nombre de nanosecondes par tick mach, une fois pour tout le processus.
     ///
     /// `mach_timebase_info` renvoie une fraction `numer/denom` : sur Apple
@@ -90,6 +94,16 @@ public final class ProcessReader {
                                        pid: Int32(pid),
                                        cpu: cpu,
                                        memory: Double(sample.memory)))
+        }
+
+        // Débit réseau par PID : une seule passe `nettop` pour tous les
+        // processus, débits calculés par delta dans le reader.
+        let netRates = await networkReader.read()
+        for index in usages.indices {
+            if let rate = netRates[usages[index].pid] {
+                usages[index].netInPerSecond = rate.bytesInPerSecond
+                usages[index].netOutPerSecond = rate.bytesOutPerSecond
+            }
         }
 
         await state.update(current: current, date: now)

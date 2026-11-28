@@ -50,10 +50,13 @@ SENSOR_MODELS=(
     "$PROJECT_DIR/Sensors/Models/GPUUsage.swift"
     "$PROJECT_DIR/Sensors/Models/Temperature.swift"
     "$PROJECT_DIR/Sensors/Models/DiskUsage.swift"
+    "$PROJECT_DIR/Sensors/Models/FileSystemUsage.swift"
+    "$PROJECT_DIR/Sensors/Models/DirectoryUsage.swift"
     "$PROJECT_DIR/Sensors/Models/ProcessUsage.swift"
     "$PROJECT_DIR/Sensors/Models/BluetoothDevice.swift"
     "$PROJECT_DIR/Sensors/Models/NetworkConnection.swift"
     "$PROJECT_DIR/Sensors/Models/NowPlaying.swift"
+    "$PROJECT_DIR/Sensors/Models/SystemVitals.swift"
     "$PROJECT_DIR/Sensors/Models/Snapshot.swift"
 )
 
@@ -75,6 +78,9 @@ SENSOR_READERS=(
     "$PROJECT_DIR/Sensors/Readers/ConnectionReader.swift"
     "$PROJECT_DIR/Sensors/Readers/BluetoothReader.swift"
     "$PROJECT_DIR/Sensors/Readers/NowPlayingReader.swift"
+    "$PROJECT_DIR/Sensors/Readers/SystemReader.swift"
+    "$PROJECT_DIR/Sensors/Readers/CPUFrequency.swift"
+    "$PROJECT_DIR/Sensors/Readers/ProcessNetworkReader.swift"
 )
 
 # Orchestrateurs
@@ -94,6 +100,12 @@ UTILITIES=(
 SOURCES=(
     # Localisation.
     "$PROJECT_DIR/App/Core/Localization.swift"
+
+    # Préférences, notifications système, raccourcis globaux.
+    "$PROJECT_DIR/App/Core/Preferences.swift"
+    "$PROJECT_DIR/App/Core/NotificationManager.swift"
+    "$PROJECT_DIR/App/Core/PreferencesWindow.swift"
+    "$PROJECT_DIR/App/Core/Hotkeys.swift"
 
     # Contrat de thème et sélection.
     "$PROJECT_DIR/App/Themes/Core/Theme.swift"
@@ -116,6 +128,7 @@ SOURCES=(
     "$PROJECT_DIR/App/Core/PanelView+Dashboard.swift"
     "$PROJECT_DIR/App/Core/PanelView+Processes.swift"
     "$PROJECT_DIR/App/Core/PanelView+Connections.swift"
+    "$PROJECT_DIR/App/Core/PanelView+System.swift"
     "$PROJECT_DIR/App/Core/PanelView+Audio.swift"
     "$PROJECT_DIR/App/Core/NotchGeometry.swift"
     "$PROJECT_DIR/App/Core/NotchIslandView.swift"
@@ -190,6 +203,24 @@ SOURCES=(
     "$PROJECT_DIR/App/Themes/Toasty/ToastyVoice.swift"
     "$PROJECT_DIR/App/Themes/Toasty/ToastyExitScreen.swift"
 
+    # Identité Brazil · le Ministère de l'Information et son VU-mètre.
+    "$PROJECT_DIR/App/Themes/Brazil/BrazilTheme.swift"
+    "$PROJECT_DIR/App/Themes/Brazil/BrazilRenderer.swift"
+    "$PROJECT_DIR/App/Themes/Brazil/BrazilRenderer+Audio.swift"
+    "$PROJECT_DIR/App/Themes/Brazil/BrazilVUMeter.swift"
+    "$PROJECT_DIR/App/Themes/Brazil/BrazilVUGaugeView.swift"
+    "$PROJECT_DIR/App/Themes/Brazil/SystemAudioTap.swift"
+    "$PROJECT_DIR/App/Themes/Brazil/BrazilStatusItemView.swift"
+    "$PROJECT_DIR/App/Themes/Brazil/BrazilVoice.swift"
+    "$PROJECT_DIR/App/Themes/Brazil/BrazilExitScreen.swift"
+
+    # Identité Cyberpunk · Night City et son double néon magenta/cyan.
+    "$PROJECT_DIR/App/Themes/Cyberpunk/CyberpunkTheme.swift"
+    "$PROJECT_DIR/App/Themes/Cyberpunk/CyberpunkRenderer.swift"
+    "$PROJECT_DIR/App/Themes/Cyberpunk/CyberpunkStatusItemView.swift"
+    "$PROJECT_DIR/App/Themes/Cyberpunk/CyberpunkVoice.swift"
+    "$PROJECT_DIR/App/Themes/Cyberpunk/CyberpunkExitScreen.swift"
+
     # Point d'entrée.
     "$PROJECT_DIR/App/main.swift"
 )
@@ -249,7 +280,14 @@ swiftc \
     -target arm64-apple-macosx14.0 \
     -framework AppKit \
     -framework AVFoundation \
+    -framework CoreAudio \
+    -framework CoreWLAN \
+    -framework ScreenCaptureKit \
     -framework IOKit \
+    -framework SwiftUI \
+    -framework UserNotifications \
+    -framework ServiceManagement \
+    -framework Carbon \
     -enable-experimental-feature StrictConcurrency \
     -o "$BINARY" \
     "${ALL_SOURCES[@]}"
@@ -293,6 +331,8 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<PLIST
     <true/>
     <key>NSHighResolutionCapable</key>
     <true/>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>HAL needs to read the track currently playing in Music (or iTunes) to display its title and artwork.</string>
     <key>NSSupportsAutomaticTermination</key>
     <false/>
     <key>NSSupportsSuddenTermination</key>
@@ -311,6 +351,9 @@ codesign --verify --verbose=1 "$APP_BUNDLE" 2>&1 | head -2 || true
 
 if [ "$INSTALL" = "1" ]; then
     echo "▸ Installation dans $INSTALL_DIR"
+    # Tuer l'instance en cours avant de remplacer le bundle : deux HAL
+    # simultanées = deux sondes, deux îlots, deux menus.
+    pkill -x "$APP_NAME" 2>/dev/null || true
     rm -rf "$INSTALL_DIR/$APP_NAME.app"
     cp -R "$APP_BUNDLE" "$INSTALL_DIR/$APP_NAME.app"
     codesign --verify --strict "$INSTALL_DIR/$APP_NAME.app" \

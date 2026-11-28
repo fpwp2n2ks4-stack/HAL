@@ -15,6 +15,16 @@ public struct MemoryUsage: Sendable {
     public var compressed: Double = 0
     /// Mémoire wired en octets
     public var wired: Double = 0
+    /// Mémoire libre en octets
+    public var free: Double = 0
+    /// Mémoire inactive en octets
+    public var inactive: Double = 0
+    /// Mémoire speculative en octets
+    public var speculative: Double = 0
+    /// Swap utilisé en octets
+    public var swapUsed: Double = 0
+    /// Swap total en octets
+    public var swapTotal: Double = 0
 
     /// Fraction de mémoire utilisée (0...1)
     public var fraction: Double {
@@ -23,10 +33,17 @@ public struct MemoryUsage: Sendable {
 
     public init() {}
 
-    public init(used: Double, total: Double, compressed: Double, wired: Double) {
+    public init(used: Double, total: Double, compressed: Double, wired: Double,
+                free: Double = 0, inactive: Double = 0, speculative: Double = 0,
+                swapUsed: Double = 0, swapTotal: Double = 0) {
         self.used = used
         self.total = total
         self.compressed = compressed
         self.wired = wired
+        self.free = free
+        self.inactive = inactive
+        self.speculative = speculative
+        self.swapUsed = swapUsed
+        self.swapTotal = swapTotal
     }
 }

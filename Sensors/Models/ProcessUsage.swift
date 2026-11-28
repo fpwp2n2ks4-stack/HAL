@@ -14,13 +14,20 @@ public struct ProcessUsage: Sendable {
     public var cpu: Double = 0
     /// Mémoire résidente (RSS) en octets
     public var memory: Double = 0
+    /// Débit réseau entrant, en octets/seconde (0 si inconnu — userland)
+    public var netInPerSecond: Double = 0
+    /// Débit réseau sortant, en octets/seconde (0 si inconnu — userland)
+    public var netOutPerSecond: Double = 0
 
     public init() {}
 
-    public init(name: String, pid: Int32, cpu: Double, memory: Double) {
+    public init(name: String, pid: Int32, cpu: Double, memory: Double,
+                netInPerSecond: Double = 0, netOutPerSecond: Double = 0) {
         self.name = name
         self.pid = pid
         self.cpu = cpu
         self.memory = memory
+        self.netInPerSecond = netInPerSecond
+        self.netOutPerSecond = netOutPerSecond
     }
 }

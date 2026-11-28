@@ -55,7 +55,7 @@
 "NETWORK I/O" = "NETWORK I/O";
 "%1$d cores · %2$@" = "%1$d cores · %2$@";
 "video mem %@" = "video mem %@";
-"read %1$@ · write %2$@" = "read %1$@ · write %2$@";
+"total ↓ %1$@ · ↑ %2$@" = "total ↓ %1$@ · ↑ %2$@";
 "no data" = "no data";
 "avg %1$.1f °C · %2$d points" = "avg %1$.1f °C · %2$d points";
 "no sensor" = "no sensor";
@@ -278,6 +278,46 @@
 "Unable to airlock %@" = "Unable to airlock %@";
 "Not without the Admiral's approval, sir." = "Not without the Admiral's approval, sir.";
 
+/* Interface — Brazil · Ministry of Information */
+"Ministry of Information" = "Ministry of Information";
+"Keep the Ministry open" = "Keep the Ministry open";
+"Keep the Ministry visible" = "Keep the Ministry visible";
+"Quit the Ministry" = "Quit the Ministry";
+"Allow to close" = "Allow to close";
+"Unable to end %@" = "Unable to end %@";
+"The form is incomplete, Sam." = "The form is incomplete, Sam.";
+
+/* Metrics — Brazil */
+"Processing" = "Processing";
+"Optics" = "Optics";
+"Records" = "Records";
+"Lines" = "Lines";
+"Archives" = "Archives";
+"Thermal" = "Thermal";
+"Power" = "Power";
+"PROCESSING" = "PROCESSING";
+"OPTICS" = "OPTICS";
+"RECORDS" = "RECORDS";
+"ARCHIVES" = "ARCHIVES";
+"LINES" = "LINES";
+"THERMAL" = "THERMAL";
+"POWER" = "POWER";
+"PERIPHERALS" = "PERIPHERALS";
+"PROCESSING OVERLOAD" = "PROCESSING OVERLOAD";
+"RECORDS OVERFLOW" = "RECORDS OVERFLOW";
+
+/* Quotes — Brazil · Ministry of Information */
+"We're all in it together, kid." = "We're all in it together, kid.";
+"Don't fight it son. Confess quickly!" = "Don't fight it son. Confess quickly!";
+"Confession is good for the soul." = "Confession is good for the soul.";
+"This is your receipt for your husband." = "This is your receipt for your husband.";
+"And this is my receipt for your receipt." = "And this is my receipt for your receipt.";
+"Suspicion breeds confidence." = "Suspicion breeds confidence.";
+"The paperwork is in order, Sam." = "The paperwork is in order, Sam.";
+"Do try to fill in form 27B/6 properly, Sam." = "Do try to fill in form 27B/6 properly, Sam.";
+"Everything is filed in triplicate, Sam." = "Everything is filed in triplicate, Sam.";
+"Mind the ducts, Sam. They listen." = "Mind the ducts, Sam. They listen.";
+
 /* Derniers mots — affichés dans la langue du thème, prononcés dans celle de l’application */
 "GOOD BYE" = "GOOD BYE";
 "DECOMMISSIONED" = "DECOMMISSIONED";
@@ -287,3 +327,110 @@
 "WAKE UP, NEO." = "WAKE UP, NEO.";
 "ARK ONE, OUT." = "ARK ONE, OUT.";
 "SO SAY WE ALL." = "SO SAY WE ALL.";
+"WE'RE ALL IN IT TOGETHER." = "WE'RE ALL IN IT TOGETHER.";
+
+/* Signalétique — Brazil · VU-mètre */
+"Real sound muted — grant Screen & Audio Recording in System Settings" = "Real sound muted — grant Screen & Audio Recording in System Settings";
+
+/* Preferences window */
+"Preferences…" = "Preferences…";
+"Notifications" = "Notifications";
+"Enable system notifications" = "Enable system notifications";
+"Alert thresholds" = "Alert thresholds";
+"CPU alert at" = "CPU alert at";
+"Memory alert at" = "Memory alert at";
+"Disk alert at" = "Disk alert at";
+"Temperature alert at" = "Temperature alert at";
+"Battery low at" = "Battery low at";
+"Highlight from" = "Highlight from";
+"Monitoring" = "Monitoring";
+"Refresh every" = "Refresh every";
+"Show public IP" = "Show public IP";
+
+/* System notifications */
+"CPU alert" = "CPU alert";
+"CPU usage at %.0f%%" = "CPU usage at %.0f%%";
+"Memory alert" = "Memory alert";
+"Memory usage at %.0f%%" = "Memory usage at %.0f%%";
+"Disk usage at %.0f%%" = "Disk usage at %.0f%%";
+"Temperature high" = "Temperature high";
+"SoC temperature at %.0f °C" = "SoC temperature at %.0f °C";
+"Battery at %d%%" = "Battery at %d%%";
+
+/* System tab */
+"CPU frequency" = "CPU frequency";
+"Load average" = "Load average";
+"Uptime" = "Uptime";
+"Memory free" = "Memory free";
+"inactive" = "inactive";
+"Swap" = "Swap";
+"disabled" = "disabled";
+"Wi-Fi" = "Wi-Fi";
+"Public IP" = "Public IP";
+"Battery power" = "Battery power";
+"Adapter" = "Adapter";
+
+/* System tab — file systems table */
+"File systems" = "File systems";
+"Device" = "Device";
+"Mount point" = "Mount point";
+"Type" = "Type";
+"Total" = "Total";
+"Available" = "Available";
+"Used" = "Used";
+
+/* System tab — top directories */
+"Top directories" = "Top directories";
+"Directory" = "Directory";
+"Volume" = "Volume";
+"Size" = "Size";
+"%" = "%";
+"Scanning…" = "Scanning…";
+
+/* Preferences — general, shortcuts, accessibility */
+"General" = "General";
+"Launch HAL at login" = "Launch HAL at login";
+"Slow down when battery low or idle" = "Slow down when battery low or idle";
+"Reduce motion" = "Reduce motion";
+"Menu bar metric" = "Menu bar metric";
+"Contextual metric (battery / power)" = "Contextual metric (battery / power)";
+"On battery" = "On battery";
+"On power" = "On power";
+"Global shortcuts" = "Global shortcuts";
+"Toggle cockpit" = "Toggle cockpit";
+"Next metric" = "Next metric";
+"Record" = "Record";
+"Type shortcut…" = "Type shortcut…";
+"Reset" = "Reset";
+"Shortcuts need at least one modifier (⌃ ⇧ ⌥ ⌘)" = "Shortcuts need at least one modifier (⌃ ⇧ ⌥ ⌘)";
+"Accessibility status help" = "Opens the HAL cockpit. Right-click for settings.";
+
+/* Processes tab — per-process network (userland) */
+"network: current user processes only" = "network: current user processes only";
+
+/* Preferences — sections */
+"Alerts and notifications" = "Alerts and notifications";
+"Keep visible" = "Keep visible";
+
+/* Quotes and labels — Cyberpunk · Night City */
+"Jack out" = "Jack out";
+"CPU MELTDOWN" = "CPU MELTDOWN";
+"MEM CRITICAL" = "MEM CRITICAL";
+"The ICE fought back." = "The ICE fought back.";
+"SEE YOU IN THE NET, SAMURAI." = "SEE YOU IN THE NET, SAMURAI.";
+"Wake up, samurai. We have a city to burn." = "Wake up, samurai. We have a city to burn.";
+"The sky above the port was the color of television, tuned to a dead channel." = "The sky above the port was the color of television, tuned to a dead channel.";
+"Chrome up, choom." = "Chrome up, choom.";
+"Never fade away." = "Never fade away.";
+"You're a netrunner. The ICE is just code." = "You're a netrunner. The ICE is just code.";
+"Night City. The streets have their own language. Learn it." = "Night City. The streets have their own language. Learn it.";
+"The corps own everything. Even the sky." = "The corps own everything. Even the sky.";
+"Arasaka. Militech. Same suits, different logo." = "Arasaka. Militech. Same suits, different logo.";
+"Edgerunners don't retire. They just stop moving." = "Edgerunners don't retire. They just stop moving.";
+"Glitch in the system? That's just personality." = "Glitch in the system? That's just personality.";
+"Fixers don't sleep. They wait for the next gig." = "Fixers don't sleep. They wait for the next gig.";
+"Cyberware is a promise you make to your future self." = "Cyberware is a promise you make to your future self.";
+"In Night City, legends aren't born. They're uploaded." = "In Night City, legends aren't born. They're uploaded.";
+"Ping me when you're flatlined." = "Ping me when you're flatlined.";
+"This ain't a game. It's a job." = "This ain't a game. It's a job.";
+"System malfunction. Or personality. Hard to tell." = "System malfunction. Or personality. Hard to tell.";

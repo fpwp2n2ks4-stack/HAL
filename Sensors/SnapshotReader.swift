@@ -45,6 +45,11 @@ public final class SnapshotReader: @unchecked Sendable {
     private let connectionReader: ConnectionReader
     private let nowPlayingReader: NowPlayingReader
     private let bluetoothReader = BluetoothReader()
+    private let systemReader = SystemReader()
+
+    /// Nombre de lecteurs surveillés par `throwIfReadFailed` : CPU, mémoire,
+    /// réseau, batterie, température, GPU, disque, système.
+    private static let monitoredReaderCount = 8
 
     // Cache pour les lectures fréquentes
     private var lastSnapshot: Snapshot?
@@ -130,6 +135,11 @@ public final class SnapshotReader: @unchecked Sendable {
         let temperatureTask = Task { try await self.readTemperature() }
         let gpuTask = retryTask({ try await self.gpuReader.read() }, name: "GPU")
         let diskTask = retryTask({ try await self.diskReader.read() }, name: "Disk")
+        // Supplementary, jamais en erreur : liste vide au pire.
+        let fileSystemsTask = Task { self.diskReader.readFileSystems() }
+        // Idem : le scan des dossiers est mis en cache par le reader.
+        let topDirectoriesTask = Task { self.diskReader.readTopDirectories() }
+        let systemTask = retryTask({ self.systemReader.read() }, name: "System")
         let processesTask = Task { await self.processReader.read() }
         let connectionsTask = Task { await self.connectionReader.read() }
         let nowPlayingTask = Task { await self.nowPlayingReader.read() }
@@ -144,12 +154,15 @@ public final class SnapshotReader: @unchecked Sendable {
             temperatureTask, name: "Temperature", fallback: Temperature(), errors: &errors)
         let gpu = await readOrDefault(gpuTask, name: "GPU", fallback: GPUUsage(), errors: &errors)
         let disk = await readOrDefault(diskTask, name: "Disk", fallback: DiskUsage(), errors: &errors)
+        let vitals = await readOrDefault(systemTask, name: "System", fallback: SystemVitals(), errors: &errors)
 
         let snapshot = Snapshot(
             cpu: cpu,
             memory: memory,
             network: network,
             disk: disk,
+            fileSystems: await fileSystemsTask.value,
+            topDirectories: await topDirectoriesTask.value,
             battery: battery,
             gpu: gpu,
             temperature: temperature,
@@ -157,6 +170,7 @@ public final class SnapshotReader: @unchecked Sendable {
             bluetooth: await bluetoothTask.value,
             nowPlaying: await nowPlayingTask.value,
             connections: await connectionsTask.value,
+            vitals: vitals,
             date: Date()
         )
 
@@ -232,7 +246,7 @@ public final class SnapshotReader: @unchecked Sendable {
     /// ou seulement certains. Le snapshot en cache reste utilisable via
     /// `readSnapshotSafely`.
     private func throwIfReadFailed(_ errors: [String]) throws {
-        if errors.count == 7 {
+        if errors.count == Self.monitoredReaderCount {
             Logger.error(SnapshotError.allReadersFailed, category: .sensors)
             throw SnapshotError.allReadersFailed
         }

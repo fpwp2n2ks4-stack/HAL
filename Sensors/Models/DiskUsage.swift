@@ -23,6 +23,11 @@ public struct DiskUsage: Sendable {
     /// Débit écriture en octets/seconde
     public var writePerSecond: Double = 0
 
+    /// Octets lus au total depuis le boot (tous disques confondus, IOKit)
+    public var totalRead: Double = 0
+    /// Octets écrits au total depuis le boot (tous disques confondus, IOKit)
+    public var totalWritten: Double = 0
+
     /// Température du SSD en °C
     public var smartTemperature: Double?
     /// Santé du SSD en pourcentage
@@ -43,6 +48,8 @@ public struct DiskUsage: Sendable {
         fileSystem: String = "",
         readPerSecond: Double = 0,
         writePerSecond: Double = 0,
+        totalRead: Double = 0,
+        totalWritten: Double = 0,
         smartTemperature: Double? = nil,
         smartHealth: Int? = nil
     ) {
@@ -53,6 +60,8 @@ public struct DiskUsage: Sendable {
         self.fileSystem = fileSystem
         self.readPerSecond = readPerSecond
         self.writePerSecond = writePerSecond
+        self.totalRead = totalRead
+        self.totalWritten = totalWritten
         self.smartTemperature = smartTemperature
         self.smartHealth = smartHealth
     }

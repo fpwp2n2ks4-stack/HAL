@@ -17,10 +17,15 @@ public final class NowPlayingReader: @unchecked Sendable {
     private static let playerNames = ["Music", "iTunes"]
 
     /// Durée de validité d'un relevé **complet** (pochette comprise) :
-    /// la sonde légère repasse chaque tick, mais la pochette mérite un
-    /// nouveau relevé de temps en temps — un morceau changé hors de la
-    /// portée de la sonde, une pochette réparée dans le lecteur.
+    /// la pochette mérite un nouveau relevé de temps en temps — un morceau
+    /// changé hors de la portée de la sonde, une pochette réparée dans le
+    /// lecteur.
     private static let timeToLive: TimeInterval = 10
+
+    /// Intervalle minimal entre deux sondes du lecteur : `osascript` coûte
+    /// ~50-150 ms, inutile de l'appeler à chaque tick de 2 s. Entre deux
+    /// sondes, `read()` renvoie le cache tel quel.
+    private static let probeInterval: TimeInterval = 10
 
     /// Délai au-delà duquel le lecteur est considéré comme bloqué et tué.
     private static let watchdog: TimeInterval = 5
@@ -32,9 +37,9 @@ public final class NowPlayingReader: @unchecked Sendable {
     /// `artworkData` est alors simplement nul, et le script renvoie
     /// quand même ses champs.
     ///
-    /// Le relevé est donc scindé : la sonde de chaque tick ne demande
-    /// pas l'image (un simple `player state` et les champs du morceau),
-    /// seul le relevé complet la demande — voir `fetch(artwork:)`.
+    /// Le relevé est donc scindé : la sonde légère ne demande pas l'image
+    /// (un simple `player state` et les champs du morceau), seul le relevé
+    /// complet la demande — voir `fetch(artwork:)`.
     ///
     /// Piège d'écriture : `POSIX file` **à l'intérieur** d'un
     /// `tell artwork` est résolu relativement à la cible — AppleScript
@@ -105,8 +110,11 @@ public final class NowPlayingReader: @unchecked Sendable {
     private let queue = DispatchQueue(label: "HAL.NowPlaying", qos: .utility)
     private var cached = NowPlaying()
     /// Instant du dernier relevé **complet** (pochette comprise). Sert à
-    /// espacer les relevés lourds, pas à interdire la sonde légère.
+    /// espacer les relevés lourds.
     private var lastFetch: Date = .distantPast
+    /// Instant de la dernière sonde (`osascript`), réussie ou non : espace
+    /// les sondes à `probeInterval` et décale aussi les retry après échec.
+    private var lastProbe: Date = .distantPast
     /// Identité (titre + artiste + album) de la pochette en cache : quand
     /// la sonde légère voit une autre piste, un relevé complet part sans
     /// attendre la fin du délai.
@@ -117,8 +125,9 @@ public final class NowPlayingReader: @unchecked Sendable {
 
     // MARK: - Public Methods
 
-    /// État en cache, rafraîchi en arrière-plan à chaque tick. **Jamais
-    /// bloquant.**
+    /// État en cache, rafraîchi en arrière-plan à chaque tick — mais le
+    /// lecteur n'est sondé (`osascript`) qu'au plus toutes les
+    /// `probeInterval` secondes. **Jamais bloquant.**
     public func read() async -> NowPlaying {
         guard let player = Self.runningPlayer() else {
             // Le lecteur a quitté : on oublie aussitôt la pochette, sinon
@@ -126,6 +135,7 @@ public final class NowPlayingReader: @unchecked Sendable {
             lock.withLock {
                 cached = NowPlaying()
                 artworkTrack = ""
+                lastProbe = .distantPast
             }
             return NowPlaying()
         }
@@ -135,25 +145,34 @@ public final class NowPlayingReader: @unchecked Sendable {
 
     // MARK: - Private Methods
 
-    /// Relevé sur la file de fond : saute si un est déjà en cours. Une
-    /// sonde légère — état et piste, sans la pochette — à chaque tick ;
-    /// un relevé complet, la seule passe qui transporte l'image, lorsque
-    /// la piste change ou toutes les `timeToLive` secondes. Un échec
-    /// **conserve** le cache connu : c'est le retour d'une veille ou un
-    /// lecteur momentanément muet, pas une piste à effacer. Ne doit être
-    /// appelé que depuis `queue`.
+    /// Relevé sur la file de fond : saute si un est déjà en cours ou si la
+    /// dernière sonde date de moins de `probeInterval`. Une sonde légère —
+    /// état et piste, sans la pochette — à chaque sonde ; un relevé complet,
+    /// la seule passe qui transporte l'image, lorsque la piste change ou
+    /// toutes les `timeToLive` secondes. Un échec **conserve** le cache
+    /// connu : c'est le retour d'une veille ou un lecteur momentanément
+    /// muet, pas une piste à effacer. Ne doit être appelé que depuis `queue`.
     private func refresh(player: String) {
         lock.lock()
         let busy = isFetching
         if !busy { isFetching = true }
         let previous = cached
-        let fullIsDue = Date().timeIntervalSince(lastFetch) >= Self.timeToLive
+        let now = Date()
+        let probeIsDue = now.timeIntervalSince(lastProbe) >= Self.probeInterval
+        let fullIsDue = now.timeIntervalSince(lastFetch) >= Self.timeToLive
+        if probeIsDue { lastProbe = now }
         lock.unlock()
         guard !busy else { return }
+        guard probeIsDue else {
+            lock.lock()
+            isFetching = false
+            lock.unlock()
+            return
+        }
 
         guard var fresh = Self.fetch(player: player, artwork: false) else {
             // Le lecteur n'a pas répondu : on garde l'état connu et on
-            // reprend dès le prochain tick, sans attendre le délai.
+            // reprendra à la prochaine sonde, dans `probeInterval`.
             lock.lock()
             isFetching = false
             lock.unlock()
